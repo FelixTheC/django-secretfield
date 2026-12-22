@@ -1,0 +1,43 @@
+[project]
+name = "django-secretfield"
+version = "0.1.0"
+authors = [
+    { name = "FelixTheC" },
+]
+description = "`django-secretfield` provides Django model fields that encrypt values with Fernet."
+readme = "README.md"
+requires-python = ">=3.14"
+classifiers = [
+    "License :: OSI Approved :: Creative Commons Attribution-NoDerivatives 4.0",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+license = { text = "CC-BY-ND-4.0" }
+dependencies = [
+    "cryptography>=51.0.1",
+    "django>=6.1.4",
+    "strongtyping>=3.14.9",
+]
+
+[dependency-groups]
+dev = [
+    "docstring-generator>=2.2.2",
+    "ruff>=0.17.8",
+]
+
+[build-system]
+requires = ["setuptools>83"]
+build-backend = "setuptools.build_meta"
+
+# --- TOOL CONFIGS ---
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+fixable = ["ALL"]
+unfixable = []
