@@ -2,7 +2,7 @@
 name = "django-secretfield"
 version = "0.0.1"
 authors = [
-    { name = "FelixTheC" },
+    { name = "FelixTheC", email = "fberndt87@gmail.com" },
 ]
 description = "`django-secretfield` provides Django model fields that encrypt values with Fernet."
 readme = "README.md"
@@ -26,6 +26,9 @@ dev = [
     "docstring-generator>=2.2.2",
     "ruff>=0.17.8",
 ]
+
+[project.urls]
+Homepage = "https://github.com/FelixTheC/django-secretfield"
 
 [build-system]
 requires = ["setuptools>83"]
