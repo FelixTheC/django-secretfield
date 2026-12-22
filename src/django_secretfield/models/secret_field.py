@@ -283,7 +283,6 @@ class SecretDateField(SecretField, models.CharField):
         return Secret.new(value, return_type=dt.date, return_type_format=self.DATE_FORMAT)
 
     def clean(self, value: Secret, model_instance: Model | None) -> Any:
-
         """
         Parameters
         ----------
