@@ -1,18 +1,34 @@
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-from strongtyping.strong_typing import match_typing
-
 from django_secretfield.models.secret_field import Secret
 
 
 class SecretFormFieldMixin:
     def to_python(self, value: Secret | Any | None) -> Any | None:
+        """
+        Parameters
+        ----------
+        value : Secret | Any | None
+
+        Returns
+        -------
+        Any | None
+        """
         val = value.get_secret_value() if isinstance(value, Secret) else value
         return super().to_python(val)
 
 
 def _user_group_names(user: Any | None) -> set[str]:
+    """
+    Parameters
+    ----------
+    user : Any | None
+
+    Returns
+    -------
+    set[str]
+    """
     if user is None:
         return set()
 
@@ -22,13 +38,23 @@ def _user_group_names(user: Any | None) -> set[str]:
     return set(groups.values_list("name", flat=True))
 
 
-@match_typing
 def hidden_fields_for_user(
     user: Any | None,
     field_groups: Mapping[str, Iterable[str]],
     *,
     bypass_groups: Iterable[str] = (),
 ) -> set[str]:
+    """
+    Parameters
+    ----------
+    user : Any | None
+    field_groups : Mapping[str | Iterable[str]]
+    bypass_groups : Iterable[str]
+
+    Returns
+    -------
+    set[str]
+    """
     user_groups = _user_group_names(user)
     if user_groups.intersection(bypass_groups):
         return set()
@@ -83,10 +109,24 @@ class SecretFieldFormMixin:
                 self.fields[field_name].required = False
 
     def get_user(self) -> Any | None:
-        """Return the user whose group memberships control this form's fields."""
+        """Return the user whose group memberships control this form's fields.
+
+        Returns
+        -------
+        Any | None
+        """
         return self._secret_field_user
 
     def _get_existing_secret(self, field_name: str) -> Secret | None:
+        """
+        Parameters
+        ----------
+        field_name : str
+
+        Returns
+        -------
+        Secret | None
+        """
         instance = getattr(self, "instance", None)
         if instance is None or getattr(instance, "pk", None) is None:
             return None
@@ -95,6 +135,11 @@ class SecretFieldFormMixin:
         return value if isinstance(value, Secret) else None
 
     def clean(self) -> dict[str, Any] | None:
+        """
+        Returns
+        -------
+        dict[str | Any] | None
+        """
         cleaned_data = super().clean()
         if not self.PRESERVE_EMPTY_SECRET_FIELDS or not isinstance(cleaned_data, dict):
             return cleaned_data

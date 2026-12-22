@@ -36,6 +36,14 @@ class Secret:
 
     @staticmethod
     def new(value: Any, *, return_type: type = str, return_type_format: str | None = None):
+        """
+        Parameters
+        ----------
+        value : Any
+        return_type : type, optional, default str
+        return_type_format : str | None, optional, default None
+
+        """
         match return_type:
             case dt.datetime | dt.date:
                 try:
@@ -60,6 +68,15 @@ class Secret:
         return None
 
     def get_secret_value(self, *, raise_error: bool = False) -> str | None:
+        """
+        Parameters
+        ----------
+        raise_error : bool, optional, default False
+
+        Returns
+        -------
+        str | None
+        """
         try:
             return self._format_response(fernet_decryption(self.value, raise_error))
         except fernet.InvalidToken:
@@ -69,6 +86,12 @@ class Secret:
             return None
 
     def rotated_value(self, old_key: str):
+        """
+        Parameters
+        ----------
+        old_key : str
+
+        """
         self.value = fernet_rotated(self.value, old_key)
 
     def encrypt_value(self):
@@ -129,6 +152,15 @@ class SecretField:
 
     @match_typing
     def get_prep_value(self, value: str | Secret | None) -> str | None:
+        """
+        Parameters
+        ----------
+        value : str | Secret | None
+
+        Returns
+        -------
+        str | None
+        """
         if value is None:
             return value
 
@@ -138,6 +170,20 @@ class SecretField:
             return value.value
 
     def to_python(self, value: Secret | str | None) -> Secret | None:
+        """
+        Parameters
+        ----------
+        value : Secret | str | None
+
+        Returns
+        -------
+        Secret | None
+
+        Raises
+        ------
+        ValidationError
+            If self.plain_max_length is not None and len(value) > self.plain_max_length
+        """
         if isinstance(value, Secret) or value is None:
             return value
 
@@ -146,6 +192,16 @@ class SecretField:
         return Secret.new(value)
 
     def clean(self, value: Secret, model_instance: Model | None) -> Any:
+        """
+        Parameters
+        ----------
+        value : Secret
+        model_instance : Model | None
+
+        Returns
+        -------
+        Any
+        """
         value = self.to_python(value)
         if value is not None:
             value_ = value.get_secret_value()
@@ -213,12 +269,36 @@ class SecretDateField(SecretField, models.CharField):
             return value.value
 
     def to_python(self, value: Secret | str | None) -> Secret | None:
+        """
+        Parameters
+        ----------
+        value : Secret | str | None
+
+        Returns
+        -------
+        Secret | None
+        """
         if isinstance(value, Secret) or value is None:
             return value
         return Secret.new(value, return_type=dt.date, return_type_format=self.DATE_FORMAT)
 
     def clean(self, value: Secret, model_instance: Model | None) -> Any:
 
+        """
+        Parameters
+        ----------
+        value : Secret
+        model_instance : Model | None
+
+        Returns
+        -------
+        Any
+
+        Raises
+        ------
+        ValidationError
+            If value_ is None
+        """
         value = self.to_python(value)
         if value is not None:
             value_ = value.get_secret_value()

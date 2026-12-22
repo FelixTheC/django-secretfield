@@ -9,7 +9,12 @@ from django.utils.module_loading import import_string
 
 class FernetKeyProvider(Protocol):
     def get_keys(self) -> Sequence[str]:
-        """Return the current Fernet key followed by keys retained for decryption."""
+        """Return the current Fernet key followed by keys retained for decryption.
+
+        Returns
+        -------
+        Sequence[str]
+        """
 
 
 _UNSET = object()
@@ -21,6 +26,18 @@ class DjangoSettingsKeyProvider:
         self._provider: FernetKeyProvider | None = None
 
     def get_keys(self) -> Sequence[str]:
+        """
+        Returns
+        -------
+        Sequence[str]
+
+        Raises
+        ------
+        ImproperlyConfigured
+            If not callable(getattr(provider, 'get_keys', None))
+        ImproperlyConfigured
+            If not isinstance(key, str)
+        """
         configured_provider = getattr(settings, "SECRET_FIELD_KEY_PROVIDER", None)
         if configured_provider is None:
             key = getattr(settings, "CRYPTO_KEY", None)
@@ -61,9 +78,28 @@ class SecurityUtil:
         )
 
     def get_fernet(self) -> MultiFernet:
+        """
+        Returns
+        -------
+        MultiFernet
+        """
         return MultiFernet(self.get_keys())
 
     def get_keys(self) -> list[Fernet]:
+        """
+        Returns
+        -------
+        list[Fernet]
+
+        Raises
+        ------
+        ImproperlyConfigured
+            If a certain condition is met.
+        ImproperlyConfigured
+            If any((not isinstance(key, str) for key in keys))
+        ImproperlyConfigured
+            If isinstance(keys, (str, bytes)) or not isinstance(keys, Sequence) or (not keys)
+        """
         keys = self.key_provider.get_keys()
         if isinstance(keys, (str, bytes)) or not isinstance(keys, Sequence) or not keys:
             raise ImproperlyConfigured(

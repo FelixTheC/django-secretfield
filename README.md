@@ -15,6 +15,15 @@ Add or update dependencies with `uv add <package>`; use `uv add --dev <package>`
 for development-only tools. Commit both `pyproject.toml` and `uv.lock` when
 changing dependencies so installs remain reproducible.
 
+Run the library's Django tests from the checkout with:
+
+```shell
+PYTHONPATH=src uv run django-admin test tests --settings=tests.test_settings
+```
+
+The test settings use an in-memory SQLite database and generate a temporary
+Fernet key for the test process; they are not intended for application use.
+
 In a Django project that uses the published package, add it with:
 
 ```shell
