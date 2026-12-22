@@ -2,6 +2,10 @@
 
 `django-secretfield` provides Django model fields that encrypt values with Fernet.
 
+## Disclaimer
+Feel free to use it. At the moment of creation this library is mainly for me but feel free to create issues
+or add ideas to make this even better.
+
 ## Installation and requirements
 
 This project uses `uv` for dependency management, with dependencies declared in
