@@ -162,9 +162,7 @@ class Command(BaseCommand):
                     if secret is None:
                         continue
                     if not isinstance(secret, Secret):
-                        raise CommandError(
-                            f"{model.__name__}.{field_name} is not a Secret value."
-                        )
+                        raise CommandError(f"{model.__name__}.{field_name} is not a Secret value.")
 
                     token = secret.value.encode("ascii")
                     for index, fernet in enumerate(fernets):
