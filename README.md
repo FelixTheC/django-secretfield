@@ -15,11 +15,14 @@ Add or update dependencies with `uv add <package>`; use `uv add --dev <package>`
 for development-only tools. Commit both `pyproject.toml` and `uv.lock` when
 changing dependencies so installs remain reproducible.
 
-Run the library's Django tests from the checkout with:
+Run the library's Django tests with coverage from the checkout:
 
 ```shell
-PYTHONPATH=src uv run django-admin test tests --settings=tests.test_settings
+PYTHONPATH=src uv run coverage run -m django test tests --settings=tests.test_settings && uv run coverage report && uv run coverage html
 ```
+
+This prints a coverage summary in the terminal and creates an HTML report at
+`htmlcov/index.html` for interactive inspection.
 
 The test settings use an in-memory SQLite database and generate a temporary
 Fernet key for the test process; they are not intended for application use.

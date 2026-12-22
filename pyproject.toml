@@ -22,6 +22,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "coverage>=7.18.0",
     "docstring-generator>=2.2.2",
     "ruff>=0.17.8",
 ]
@@ -41,3 +42,10 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 ignore = ["E501"]
 fixable = ["ALL"]
 unfixable = []
+
+[tool.coverage.run]
+branch = true
+source = ["django_secretfield"]
+
+[tool.coverage.report]
+show_missing = true
