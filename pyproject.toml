@@ -8,10 +8,12 @@ description = "`django-secretfield` provides Django model fields that encrypt va
 readme = "README.md"
 requires-python = ">=3.14"
 classifiers = [
-    "License :: OSI Approved :: Creative Commons Attribution-NoDerivatives 4.0",
-    "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
-    "Programming Language :: Python :: 3.15",
+    "Framework :: Django",
+    "Framework :: Django :: 6.1",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 license = { text = "CC-BY-ND-4.0" }
 dependencies = [
