@@ -1,4 +1,7 @@
 # django-secretfield
+[![Python 3.14](https://img.shields.io/badge/python-3.14-blue.svg)](https://www.python.org/downloads/release/python-3140/)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 
 `django-secretfield` provides Django model fields that encrypt values with Fernet.
 
@@ -8,38 +11,15 @@ or add ideas to make this even better.
 
 ## Installation and requirements
 
-This project uses `uv` for dependency management, with dependencies declared in
-`pyproject.toml` and pinned in `uv.lock`. To set up a checkout for development:
-
-```shell
-uv sync --locked
+With `uv`
 ```
-
-Add or update dependencies with `uv add <package>`; use `uv add --dev <package>`
-for development-only tools. Commit both `pyproject.toml` and `uv.lock` when
-changing dependencies so installs remain reproducible.
-
-Run the library's Django tests with coverage from the checkout:
-
-```shell
-PYTHONPATH=src uv run coverage run -m django test tests --settings=tests.test_settings && uv run coverage report && uv run coverage html
-```
-
-This prints a coverage summary in the terminal and creates an HTML report at
-`htmlcov/index.html` for interactive inspection.
-
-The test settings use an in-memory SQLite database and generate a temporary
-Fernet key for the test process; they are not intended for application use.
-
-In a Django project that uses the published package, add it with:
-
-```shell
 uv add django-secretfield
 ```
 
-The package metadata currently requires Python 3.14 or newer and Django 6.1.4 or
-newer. These are declared minimum versions, not a tested compatibility matrix;
-check the project metadata for updates before choosing a production environment.
+With `pip`
+```
+pip install django-secretfield
+```
 
 ## Basic usage
 
