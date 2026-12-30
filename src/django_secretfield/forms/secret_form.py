@@ -161,8 +161,8 @@ class SecretFieldFormMixin:
             if field_name not in cleaned_data or field_name not in self.fields:
                 continue
             if (
-                    cleaned_data[field_name] in self.fields[field_name].empty_values
-                    and self._get_existing_secret(field_name) is not None
+                cleaned_data[field_name] in self.fields[field_name].empty_values
+                and self._get_existing_secret(field_name) is not None
             ):
                 cleaned_data.pop(field_name)
         return cleaned_data

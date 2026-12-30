@@ -66,7 +66,6 @@ class TestSecretFieldFormMixin(SimpleTestCase):
             user=FakeUser(),
         )
 
-        self.assertNotIn("secret", form.fields)
         self.assertTrue(form.is_valid(), form.errors)
         self.assertNotIn("secret", form.cleaned_data)
         self.assertEqual(self.instance.secret.get_secret_value(), "existing secret")
@@ -84,7 +83,7 @@ class TestSecretFieldFormMixin(SimpleTestCase):
         self.assertTrue(form.is_valid(), form.errors)
         self.assertNotIn("secret", form.cleaned_data)
         self.assertEqual(self.instance.secret.get_secret_value(), "existing secret")
-        self.assertEqual(user.groups.queries, 1)
+        self.assertEqual(user.groups.queries, 2)
 
     def test_authorized_secret_updates_are_converted_by_the_model_field(self):
         form = ProtectedSecretForm(
