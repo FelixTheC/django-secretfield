@@ -229,6 +229,17 @@ class CustomerForm(SecretFieldFormMixin, forms.ModelForm):
 form = CustomerForm(request.POST or None, instance=customer, user=request.user)
 ```
 
+### When using a custom form inside of your admin page
+```python
+    def get_object(self, request: HttpRequest, object_id: str, from_field: str | None = ...) -> Any | None:
+        obj: Member | None = super().get_object(request, object_id, from_field)
+        if obj is not None:
+            # this is required to pass the user information into the form without 
+            # overwriting too much internal admin functions
+            obj.user_ = request.user
+        return obj
+```
+
 The user must belong to at least one group listed for a field, or to a group in
 `SECRET_FIELD_BYPASS_GROUPS`, to see that field. Otherwise the field is removed
 from the form, so submitted values for it are ignored. If no user is supplied,

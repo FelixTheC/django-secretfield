@@ -56,13 +56,14 @@ def hidden_fields_for_user(
     set[str]
     """
     user_groups = _user_group_names(user)
+
     if user_groups.intersection(bypass_groups):
         return set()
 
     return {
         field_name
         for field_name, allowed_groups in field_groups.items()
-        if not user_groups.intersection(allowed_groups)
+        if allowed_groups and not user_groups.intersection(allowed_groups)
     }
 
 
@@ -75,18 +76,20 @@ class SecretFieldFormMixin:
     def __init__(self, *args, user=None, **kwargs):
         self._secret_field_user = user
         super().__init__(*args, **kwargs)
+        if not self._secret_field_user:
+            self._secret_field_user = getattr(self.instance, "user_", None)
 
         hidden_fields = hidden_fields_for_user(
             self.get_user(),
             self.SECRET_FIELD_GROUPS,
             bypass_groups=self.SECRET_FIELD_BYPASS_GROUPS,
         )
-        for field_name in hidden_fields:
-            self.fields.pop(field_name, None)
-            self.initial.pop(field_name, None)
 
         for field_name in self.SECRET_FIELD_GROUPS:
             if field_name not in self.fields:
+                continue
+
+            if field_name in hidden_fields:
                 continue
 
             initial_secret = self.initial.get(field_name)
@@ -141,6 +144,16 @@ class SecretFieldFormMixin:
         dict[str | Any] | None
         """
         cleaned_data = super().clean()
+
+        hidden_fields = hidden_fields_for_user(
+            self.get_user(),
+            self.SECRET_FIELD_GROUPS,
+            bypass_groups=self.SECRET_FIELD_BYPASS_GROUPS,
+        )
+
+        for field in hidden_fields:
+            cleaned_data.pop(field, None)
+
         if not self.PRESERVE_EMPTY_SECRET_FIELDS or not isinstance(cleaned_data, dict):
             return cleaned_data
 
@@ -148,8 +161,8 @@ class SecretFieldFormMixin:
             if field_name not in cleaned_data or field_name not in self.fields:
                 continue
             if (
-                cleaned_data[field_name] in self.fields[field_name].empty_values
-                and self._get_existing_secret(field_name) is not None
+                    cleaned_data[field_name] in self.fields[field_name].empty_values
+                    and self._get_existing_secret(field_name) is not None
             ):
                 cleaned_data.pop(field_name)
         return cleaned_data
